@@ -2,6 +2,7 @@ export {}; // makes this file a module so top-level names don't clash with globa
 
 const LEADERBOARD_FILE = "leaderboard.json";
 const START_SCORE = 10;
+const DEFAULT_MAX_NUMBER = 10;
 
 type Entry = { name: string; score: number; date: string };
 
@@ -39,10 +40,24 @@ while (!playerName) {
   playerName = input.trim().slice(0, 16);
 }
 
-const secret = Math.floor(Math.random() * 10) + 1;
+let maxNumber = DEFAULT_MAX_NUMBER;
+while (true) {
+  const input = prompt(`Choose the maximum number (2-${Number.MAX_SAFE_INTEGER}) [${DEFAULT_MAX_NUMBER}]:`);
+  if (input === null) process.exit(0);
+  if (input.trim() === "") break;
+
+  const selectedMax = Number(input.trim());
+  if (Number.isSafeInteger(selectedMax) && selectedMax >= 2) {
+    maxNumber = selectedMax;
+    break;
+  }
+  console.log("Please enter a whole number of at least 2.");
+}
+
+const secret = Math.floor(Math.random() * maxNumber) + 1;
 let score = START_SCORE;
 
-console.log(`\nHi ${playerName}! I'm thinking of a number between 1 and 10.`);
+console.log(`\nHi ${playerName}! I'm thinking of a number between 1 and ${maxNumber}.`);
 console.log(`You start with ${START_SCORE} points. Each wrong guess costs 1 point.\n`);
 
 while (true) {
@@ -55,8 +70,8 @@ while (true) {
 
   const guess = Number(input.trim());
 
-  if (input.trim() === "" || !Number.isInteger(guess) || guess < 1 || guess > 10) {
-    console.log("Please enter a whole number between 1 and 10.");
+  if (input.trim() === "" || !Number.isSafeInteger(guess) || guess < 1 || guess > maxNumber) {
+    console.log(`Please enter a whole number between 1 and ${maxNumber}.`);
     continue;
   }
 
